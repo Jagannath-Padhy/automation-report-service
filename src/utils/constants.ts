@@ -47,7 +47,7 @@ export const PERSONAL_LOAN_FLOWS = [
   "Personal_Loan_Multiple_Offers"
 ]
 
-export const CREDIT_CARD_FLOWS = ["Credit_card"]
+export const CREDIT_CARD_FLOWS = ["Credit_Card"]
 
 export const PURCHASE_FINANCE_FLOWS = [
   "Purchase_Finance_Without_AA",
@@ -69,7 +69,12 @@ export const PURCHASE_FINANCE_FLOWS = [
   "Purchase_Finance_With_AA_With_IGM(v-1.0.0)",
   "Purchase_Finance_Without_AA_With_IGM(v-1.0.0)",
   "Purchase_Finance_Single_Redirection_With_AA_With_IGM(v-1.0.0)",
-  "Purchase_Finance_Single_Redirection_Without_AA_With_IGM(v-1.0.0)"
+  "Purchase_Finance_Single_Redirection_Without_AA_With_IGM(v-1.0.0)",
+  // pramaan-validation-parity skill: was missing here despite being a real workbench flow —
+  // caused isPurchaseFinanceFlow (validationFactory.ts) to evaluate false for it, which dropped
+  // "MERCHANT_AND_PRDOUCT_DEATILS" from the allowed xinput headings and produced false-positive
+  // "Invalid xinput heading" failures for every item in this flow.
+  "Purchase_Finance_Single_Redirection_Without_AA_Cancellation"
 ]
 
 export const UNIFIED_CREDIT_FLOWS = [

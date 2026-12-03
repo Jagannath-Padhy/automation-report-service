@@ -1249,7 +1249,7 @@ export async function validateFormIdConsistency(
         // Validate form_response status
         if (item?.xinput?.form_response?.status) {
           const status = item.xinput.form_response.status;
-          const allowedStatuses = ["PENDING", "APPROVED", "REJECTED", "EXPIRED", "SUCCESS"];
+          const allowedStatuses = ["PENDING", "APPROVED", "REJECTED", "EXPIRED", "SUCCESS", "COMPLETED"];
           if (allowedStatuses.includes(status)) {
             testResults.passed.push(`Item ${item.id}: Form response status "${status}" is valid`);
           } else {
