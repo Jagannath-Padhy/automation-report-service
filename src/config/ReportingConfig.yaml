@@ -557,7 +557,12 @@ domains:
         # for Logistics (v1.2.0)" Google Doc. See
         # ../validations/nic2004:60232/1.2.0/README.md for the rules
         # implemented and deliberate scope cuts.
-        flows:
+        #
+        # flows: is shared (via anchor) with ONDC:LOG10's "1.2.0" entry
+        # below — the sequences are identical either way. validationModules
+        # is NOT shared: each points at its own native validator folder
+        # (nic2004:60232/1.2.0/ here, ONDC:LOG10/1.2.0/ there).
+        flows: &log10_1_2_0_flows
           ORDER_FLOW_BASELINE:
             - search
             - on_search
@@ -797,6 +802,18 @@ domains:
         validationModules: "../validations/nic2004:60232/validator#validate"
   ONDC:LOG10:
     versions:
+      # Real ONDC:LOG10 1.2.0 payloads carry context.domain: "ONDC:LOG10"
+      # (confirmed from live session data) and have their own native
+      # validator folder at ../validations/ONDC:LOG10/1.2.0/ (copied from
+      # nic2004:60232/1.2.0/ — see that folder's README for the rules
+      # implemented). flows: is shared via anchor with the "nic2004:60232"
+      # domain's "1.2.0" entry above, since the sequences are identical
+      # either way; validationModules is deliberately NOT shared — each
+      # domain resolves its own native validator folder.
+      "1.2.0":
+        flows: *log10_1_2_0_flows
+        optional_flows:
+        validationModules: "../validations/ONDC:LOG10/validator#validate"
       "1.2.5":
         flows:
           FEATURE_DISCOVERY:

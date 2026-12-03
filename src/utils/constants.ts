@@ -180,6 +180,7 @@ export const BUYER_CANCEL_CODES: String[] = ["001", "002", "003", "004", "005"];
 export const SELLER_CANCEL_CODES: String[] = ["011", "012", "013", "014"];
 
 export const ENABLED_DOMAINS: String[] = [
+  "ONDC:LOG10:1.2.0",
   "ONDC:LOG10:1.2.5",
   "ONDC:LOG11:1.2.5",
   "ONDC:FIS10:2.1.0",
