@@ -40,6 +40,8 @@ export interface QuoteValidationConfig {
   validateItemPriceConsistency?: boolean;
   /** Flow ID to determine specific validations */
   flowId?: string;
+  /** context.domain — lets the breakup-sum check apply domain-specific exclusions below */
+  domain?: string;
 }
 
 /**
@@ -55,8 +57,19 @@ export function validateQuote(
     const raw = b["@ondc/org/title_type"] || b.title || "";
     return typeof raw === "string" ? raw.toLowerCase() : "";
   };
+  // Breakup titles that describe loan *state* rather than a component of quote.price.value —
+  // summing them in produces a false "Quote price does not match breakup total" failure.
+  // NET_DISBURSED_AMOUNT and OUTSTANDING_PRINCIPAL/OUTSTANDING_INTEREST are informational on
+  // every domain (the latter two: the remaining balance as of a servicing update like
+  // Missed_EMI/Foreclosure, not part of the original quoted price) — excluded unconditionally.
+  // LATE_FEE_AMOUNT is the one exception: FIS12 Business Loan's validateBLQuoteFormulas
+  // explicitly documents it as part of quote.price.value on missed-EMI quotes, so it's only
+  // excluded here for other domains (Personal Loan, Gold Loan, ...).
   const getBreakupPriceValue = (b: QuoteBreakupItem): string | undefined => {
-    if (b.title === 'NET_DISBURSED_AMOUNT') {
+    if (b.title === 'NET_DISBURSED_AMOUNT' || b.title === 'OUTSTANDING_PRINCIPAL' || b.title === 'OUTSTANDING_INTEREST') {
+      return '0';
+    }
+    if (b.title === 'LATE_FEE_AMOUNT' && config.domain !== 'ONDC:FIS12:BL') {
       return '0';
     }
     return b.price?.value ?? b.item?.price?.value;
