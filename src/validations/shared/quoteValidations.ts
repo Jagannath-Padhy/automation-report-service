@@ -1,6 +1,6 @@
 import assert from "assert";
 import { TestResult } from "../../types/payload";
-import { hasTwoOrLessDecimalPlaces } from "../../utils/constants";
+import { hasTwoOrLessDecimalPlaces, GOLD_LOAN_FLOWS } from "../../utils/constants";
 
 /**
  * Interface for quote breakup items
@@ -367,13 +367,23 @@ export function validateBLQuoteFormulas(quote: any, testResults: TestResult): vo
  *  4. E == PMT(C/12, B, -A)   (EMI formula)
  *  5. G == F - A      (interest = total repayment - principal)
  *  6. I == F + D      (loan value = total repayment + fees)
+ *
+ * Checks 4-6 assume a standard amortizing EMI loan (PMT formula) and only apply when
+ * `flowId` isn't a Gold Loan flow — gold loans are commonly bullet/interest-only products,
+ * not amortizing EMI, so recomputing an expected EMI via PMT() there produced false failures.
+ * Checks 1-3 (breakup sums to total, net disbursed = principal - fees) hold for any loan
+ * product regardless of repayment structure, the same way FIS12 Business Loan's
+ * validateBLQuoteFormulas() checks them, so those still run for Gold Loan.
  */
 export function validateFIS12LoanQuote(
   message: any,
-  testResults: TestResult
+  testResults: TestResult,
+  flowId?: string
 ): void {
   const quote = message?.order?.quote;
   if (!quote) return;
+
+  const isGoldLoanFlow = !!flowId && GOLD_LOAN_FLOWS.includes(flowId);
 
   const breakup: any[] = quote?.breakup || [];
   const quoteTotal = parseFloat(quote?.price?.value ?? "0"); // I
@@ -427,6 +437,10 @@ export function validateFIS12LoanQuote(
   }
 
   // ── Formula checks using LOAN_INFO item tags ───────────────────────────
+  // Gold Loan is commonly bullet/interest-only, not amortizing EMI — skip the PMT-based
+  // checks below for it (see doc comment above); checks 1-3 above still ran.
+  if (isGoldLoanFlow) return;
+
   const rateStr = getLoanInfoTagValue(items, "INTEREST_RATE");      // C
   const termStr = getLoanInfoTagValue(items, "TERM");                // B
   const emiStr = getLoanInfoTagValue(items, "INSTALLMENT_AMOUNT");  // E
