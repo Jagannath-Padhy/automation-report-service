@@ -33,7 +33,7 @@ export const MANDATORY_FLOWS: String[] = [
   "TECHNICAL_CANCELLATION_FLOW",
 ];
 
-export const GOLD_LOAN_FLOWS = ["Gold_Loan_With_Account_Aggregator", "Gold_Loan_Without_Account_Aggregator", "Gold_Loan_Foreclosure,Gold_Loan_Missed_EMI", "Gold_Loan_Pre_Part_Payment"]
+export const GOLD_LOAN_FLOWS = ["Gold_Loan_With_Account_Aggregator", "Gold_Loan_Without_Account_Aggregator", "Gold_Loan_Foreclosure", "Gold_Loan_Missed_EMI", "Gold_Loan_Pre_Part_Payment", "Gold_Loan_Offline", "Gold_Loan_Offline_with_igm_1.0.0"]
 export const PAYMENT_COLLECTED_BY = ['BPP', 'BAP']
 export const PERSONAL_LOAN_FLOWS = [
   "Personal_Loan_With_AA_And_Monitoring_Consent",
@@ -47,7 +47,7 @@ export const PERSONAL_LOAN_FLOWS = [
   "Personal_Loan_Multiple_Offers"
 ]
 
-export const CREDIT_CARD_FLOWS = ["Credit_card"]
+export const CREDIT_CARD_FLOWS = ["Credit_Card"]
 
 export const PURCHASE_FINANCE_FLOWS = [
   "Purchase_Finance_Without_AA",
@@ -69,7 +69,12 @@ export const PURCHASE_FINANCE_FLOWS = [
   "Purchase_Finance_With_AA_With_IGM(v-1.0.0)",
   "Purchase_Finance_Without_AA_With_IGM(v-1.0.0)",
   "Purchase_Finance_Single_Redirection_With_AA_With_IGM(v-1.0.0)",
-  "Purchase_Finance_Single_Redirection_Without_AA_With_IGM(v-1.0.0)"
+  "Purchase_Finance_Single_Redirection_Without_AA_With_IGM(v-1.0.0)",
+  // pramaan-validation-parity skill: was missing here despite being a real workbench flow —
+  // caused isPurchaseFinanceFlow (validationFactory.ts) to evaluate false for it, which dropped
+  // "MERCHANT_AND_PRDOUCT_DEATILS" from the allowed xinput headings and produced false-positive
+  // "Invalid xinput heading" failures for every item in this flow.
+  "Purchase_Finance_Single_Redirection_Without_AA_Cancellation"
 ]
 
 export const UNIFIED_CREDIT_FLOWS = [

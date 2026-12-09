@@ -245,7 +245,7 @@ function checkQuoteArithmetic(element: Payload): { passed: string[]; failed: str
   const quote = ctxMessage(element)?.order?.quote;
   if (!quote) return { passed: [], failed: [] };
   const local: TestResult = { response: {}, passed: [], failed: [] };
-  validateQuote(quote, local, { validateDecimalPlaces: false, validateTotalMatch: true });
+  validateQuote(quote, local, { validateDecimalPlaces: false, validateTotalMatch: true, domain: ctx(element)?.domain });
   // FIS12 Business Loan additionally follows the loan-quote formulas (total and net disbursed).
   if (ctx(element)?.domain === "ONDC:FIS12:BL") validateBLQuoteFormulas(quote, local);
   return { passed: local.passed, failed: local.failed };
