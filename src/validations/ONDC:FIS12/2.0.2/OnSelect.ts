@@ -22,7 +22,9 @@ export default async function on_select(
         validateItemPriceConsistency: false,
         flowId,
       });
-      // FIS12 loan-specific: required titles, total sum, NET_DISBURSED_AMOUNT formula
+      // FIS12 loan-specific: required titles, total sum, NET_DISBURSED_AMOUNT formula.
+      // The EMI/PMT-based checks are disabled inside validateFIS12LoanQuote itself — see its
+      // doc comment in quoteValidations.ts.
       validateFIS12LoanQuote(message, result);
     }
 

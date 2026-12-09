@@ -280,9 +280,11 @@ function validateSettlementAmount(
       }
 
       if (tenureInYears === null) {
-        testResults.failed.push(
-          `Payment ${paymentIndex}: Cannot validate ${tagType} SETTLEMENT_AMOUNT - TERM not found in items tags (required for percent-annualized)`
-        );
+        // Not a protocol violation: once the order moves past select/init, order.items
+        // legitimately stops carrying the catalog item's INFO/TERM tag (e.g. it's replaced by
+        // checklist/child items on update, status and confirm responses), so TERM is only
+        // ever present on the calls that first establish it. Skip rather than fail — same as
+        // the other "can't verify, nothing to compare" branches above.
         return;
       }
 
