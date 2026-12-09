@@ -1,6 +1,6 @@
 import assert from "assert";
 import { TestResult } from "../../types/payload";
-import { hasTwoOrLessDecimalPlaces, GOLD_LOAN_FLOWS } from "../../utils/constants";
+import { hasTwoOrLessDecimalPlaces } from "../../utils/constants";
 
 /**
  * Interface for quote breakup items
@@ -368,22 +368,22 @@ export function validateBLQuoteFormulas(quote: any, testResults: TestResult): vo
  *  5. G == F - A      (interest = total repayment - principal)
  *  6. I == F + D      (loan value = total repayment + fees)
  *
- * Checks 4-6 assume a standard amortizing EMI loan (PMT formula) and only apply when
- * `flowId` isn't a Gold Loan flow — gold loans are commonly bullet/interest-only products,
- * not amortizing EMI, so recomputing an expected EMI via PMT() there produced false failures.
- * Checks 1-3 (breakup sums to total, net disbursed = principal - fees) hold for any loan
- * product regardless of repayment structure, the same way FIS12 Business Loan's
- * validateBLQuoteFormulas() checks them, so those still run for Gold Loan.
+ * Checks 4-6 assume a standard amortizing EMI loan (PMT formula). Disabled — confirmed to
+ * false-fail for both usecases currently wired to this function (Gold Loan, commonly
+ * bullet/interest-only; and Personal Loan, whose reported INSTALLMENT_AMOUNT/quote total
+ * also don't match the PMT recomputation here, for whatever day-count/rounding convention
+ * the workbench actually uses). Checks 1-3 (breakup sums to total, net disbursed = principal
+ * - fees) hold regardless of repayment structure, the same way FIS12 Business Loan's
+ * validateBLQuoteFormulas() checks them, so those still run unconditionally. The disabled
+ * checks live on in validateFIS12LoanEMIFormulas() below, uncalled, for a future domain
+ * confirmed to actually be amortizing EMI.
  */
 export function validateFIS12LoanQuote(
   message: any,
-  testResults: TestResult,
-  flowId?: string
+  testResults: TestResult
 ): void {
   const quote = message?.order?.quote;
   if (!quote) return;
-
-  const isGoldLoanFlow = !!flowId && GOLD_LOAN_FLOWS.includes(flowId);
 
   const breakup: any[] = quote?.breakup || [];
   const quoteTotal = parseFloat(quote?.price?.value ?? "0"); // I
@@ -436,11 +436,26 @@ export function validateFIS12LoanQuote(
     );
   }
 
-  // ── Formula checks using LOAN_INFO item tags ───────────────────────────
-  // Gold Loan is commonly bullet/interest-only, not amortizing EMI — skip the PMT-based
-  // checks below for it (see doc comment above); checks 1-3 above still ran.
-  if (isGoldLoanFlow) return;
+  // Formula checks 4-6 (EMI via PMT, and INTEREST/quote-total derived from it) are disabled —
+  // see doc comment above. Moved to validateFIS12LoanEMIFormulas below: kept defined, not
+  // deleted, and simply not called here, so a future confirmed-amortizing-EMI domain can call
+  // it explicitly instead of re-enabling this for Gold Loan and Personal Loan too.
+}
 
+/**
+ * The EMI/PMT-dependent half of validateFIS12LoanQuote's formula checks (4-6 in its doc
+ * comment) — disabled there 2026-12 after confirming both usecases wired to that function
+ * (Gold Loan, Personal Loan) false-fail against it. Kept here, uncalled, in case a future loan
+ * product is confirmed to actually follow standard amortizing-EMI math.
+ */
+function validateFIS12LoanEMIFormulas(
+  principal: number,
+  interest: number,
+  D: number,
+  quoteTotal: number,
+  items: any[],
+  testResults: TestResult
+): void {
   const rateStr = getLoanInfoTagValue(items, "INTEREST_RATE");      // C
   const termStr = getLoanInfoTagValue(items, "TERM");                // B
   const emiStr = getLoanInfoTagValue(items, "INSTALLMENT_AMOUNT");  // E

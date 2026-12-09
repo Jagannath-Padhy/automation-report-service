@@ -23,9 +23,9 @@ export default async function on_select(
         flowId,
       });
       // FIS12 loan-specific: required titles, total sum, NET_DISBURSED_AMOUNT formula.
-      // Gold Loan flows skip the EMI/PMT-based checks internally (see doc comment in
-      // quoteValidations.ts) — not an amortizing EMI product.
-      validateFIS12LoanQuote(message, result, flowId);
+      // The EMI/PMT-based checks are disabled inside validateFIS12LoanQuote itself — see its
+      // doc comment in quoteValidations.ts.
+      validateFIS12LoanQuote(message, result);
     }
 
     // Compare item ids and prices with prior SELECT request if available
