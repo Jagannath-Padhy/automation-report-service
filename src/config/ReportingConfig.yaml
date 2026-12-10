@@ -6806,6 +6806,12 @@ domains:
             - on_status            # on_status_order_delivered
 
           "Buyer_Initiated_Return_(Full_Order_and_Partial_Order)":
+            - select
+            - on_select
+            - init
+            - on_init
+            - confirm
+            - on_confirm
             - on_status            # on_status_accepted
             - on_status            # on_status_packed
             - on_status            # on_status_agent_assigned
