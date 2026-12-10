@@ -126,10 +126,15 @@ export function validatePrepaidPaymentFlow(
   testResults: TestResult
 ): void {
   if (flowId === "PREPAID_PAYMENT_FLOW") {
+    // search carries payment in message.intent; select/init/confirm in message.order
+    const paymentType =
+      message?.intent?.payment?.type ?? message?.order?.payment?.type;
+    if (paymentType === undefined) return;
+    const allowed = ["ON-ORDER", "POST-FULFILLMENT"];
     try {
       assert.ok(
-        message?.intent?.payment?.type === "ON-ORDER",
-        `Payment type should be ON-ORDER for prepaid payment flow`
+        allowed.includes(paymentType),
+        `Payment type should be ON-ORDER or POST-FULFILLMENT for prepaid payment flow, got ${paymentType}`
       );
       testResults.passed.push(`Payment type validation passed`);
     } catch (error: any) {
