@@ -13,6 +13,10 @@ import {
   validateCityConsistency,
   validateMinimumOrderValue,
   validateRetrySelectAgainstOutOfStock,
+  FLOW_OUT_OF_STOCK,
+  ACTION_ID_OOS_FIRST_SELECT,
+  ACTION_ID_OOS_REJECTION,
+  ACTION_ID_OOS_RETRY_SELECT,
 } from "./selectChecks";
 
 export default async function select(
@@ -44,13 +48,19 @@ export default async function select(
       validateCityConsistency(context, onSearchData, result);
       validateMinimumOrderValue(order, onSearchData, result);
 
-      // Only non-empty for a select that FOLLOWS an on_select — i.e. the retry leg
-      // of Out_of_Stock(Error_code). Silent no-op for every first select.
-      const priorOnSelect = await getActionData(sessionID, flowId, txnId, "on_select");
-      validateRetrySelectAgainstOutOfStock(order, priorOnSelect, result);
+      // The retry select of Out_of_Stock(Error_code) must respect the rejection it follows,
+      // read under the rejection's own action_id (see FLOW_OUT_OF_STOCK in selectChecks).
+      if (flowId === FLOW_OUT_OF_STOCK && actionId === ACTION_ID_OOS_RETRY_SELECT) {
+        const rejection = await getActionData(sessionID, flowId, txnId, ACTION_ID_OOS_REJECTION);
+        validateRetrySelectAgainstOutOfStock(order, rejection, result);
+      }
     }
   } catch (_) {}
 
   await saveFromElement(element, sessionID, flowId, "jsonRequest");
+  // The rejection's quantity check reads the first select under its own action_id.
+  if (flowId === FLOW_OUT_OF_STOCK && actionId === ACTION_ID_OOS_FIRST_SELECT) {
+    await saveFromElement(element, sessionID, flowId, "jsonRequest", ACTION_ID_OOS_FIRST_SELECT);
+  }
   return result;
 }

@@ -32,11 +32,18 @@ export function loadSaveSpec(domain: string, version: string, action: string): {
   return yaml.load(content) as any;
 }
 
+/**
+ * Saves the payload under `key`, which defaults to its `context.action`. The save-spec
+ * is always the one for `context.action`. Pass a key (e.g. the step's action_id) when
+ * two steps of a flow share an action and a later check must read one of them
+ * specifically.
+ */
 export async function saveFromElement(
   element: any,
   sessionID: string,
   flowId: string,
-  source: "jsonRequest" | "jsonResponse"
+  source: "jsonRequest" | "jsonResponse",
+  key?: string
 ) {
   try {
     const payload = element?.[source];
@@ -55,7 +62,7 @@ export async function saveFromElement(
     const version: string | undefined = context?.version || context?.core_version;
     if (transactionId && domainKey && version && action) {
       const spec = loadSaveSpec(domainKey, version, action);
-      await saveActionData(sessionID,flowId, transactionId, action, payload, spec);
+      await saveActionData(sessionID, flowId, transactionId, key || action, payload, spec);
     }
   } catch (_) {}
 }
