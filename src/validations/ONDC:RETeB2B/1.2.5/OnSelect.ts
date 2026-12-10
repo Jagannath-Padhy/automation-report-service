@@ -2,6 +2,7 @@ import { TestResult, Payload } from "../../../types/payload";
 import { DomainValidators } from "../../shared/domainValidator";
 import { saveFromElement } from "../../../utils/specLoader";
 import { getActionData } from "../../../services/actionDataService";
+import { saveByActionId } from "./saveByActionId";
 import { validateQuoteBreakup, validateQuoteAmountSigns } from "./commonChecks";
 import {
   validateMandatoryOutOfStockError,
@@ -60,7 +61,7 @@ export default async function on_select(
         const rejectionQuote = element?.jsonRequest?.message?.order?.quote;
         if (rejectionQuote) validateQuoteAmountSigns(rejectionQuote, result, "on_select");
         // The retry select reads the rejection under its own action_id.
-        await saveFromElement(element, sessionID, flowId, "jsonRequest", ACTION_ID_OOS_REJECTION);
+        await saveByActionId(element?.jsonRequest, sessionID, flowId, ACTION_ID_OOS_REJECTION);
         return await finish(element, sessionID, flowId, result);
       }
       if (actionId !== ACTION_ID_OOS_RETRY_ON_SELECT) {

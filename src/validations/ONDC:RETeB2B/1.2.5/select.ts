@@ -2,6 +2,7 @@ import { TestResult, Payload } from "../../../types/payload";
 import { DomainValidators } from "../../shared/domainValidator";
 import { saveFromElement } from "../../../utils/specLoader";
 import { getActionData } from "../../../services/actionDataService";
+import { saveByActionId } from "./saveByActionId";
 import { validateItemPricing, validateSelectAgainstCatalog } from "./commonChecks";
 import {
   validateSelectProvider,
@@ -60,7 +61,7 @@ export default async function select(
   await saveFromElement(element, sessionID, flowId, "jsonRequest");
   // The rejection's quantity check reads the first select under its own action_id.
   if (flowId === FLOW_OUT_OF_STOCK && actionId === ACTION_ID_OOS_FIRST_SELECT) {
-    await saveFromElement(element, sessionID, flowId, "jsonRequest", ACTION_ID_OOS_FIRST_SELECT);
+    await saveByActionId(element?.jsonRequest, sessionID, flowId, ACTION_ID_OOS_FIRST_SELECT);
   }
   return result;
 }
